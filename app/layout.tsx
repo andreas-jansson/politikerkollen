@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 const NAV = [
   { href: "/ledamoter", label: "Ledamöter" },
   { href: "/voteringar", label: "Voteringar" },
+  { href: "/arvoden", label: "Arvoden" },
   { href: "/metod", label: "Metod" },
   { href: "/datakallor", label: "Datakällor" },
 ];

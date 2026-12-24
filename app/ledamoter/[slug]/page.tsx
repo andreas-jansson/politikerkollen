@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PaySection } from "@/components/pay";
 import { Empty, PartyMark, SourceNote, TallyNumbers, VoteBar } from "@/components/ui";
 import { getPerson, type Assignment, type Election, type PersonDetail } from "@/lib/api";
 import { formatDate, formatNumber, formatPeriod, formatShare } from "@/lib/format";
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/ledamoter/[slug]"
   const name = `${p.first_name} ${p.last_name}`;
   return {
     title: p.party ? `${name} (${p.party.code})` : name,
-    description: `Uppdrag, röster och motioner för ${name}${p.party ? `, ${p.party.name}` : ""}. Med länkar till riksdagens källor.`,
+    description: `Uppdrag, röster, arvode och motioner för ${name}${p.party ? `, ${p.party.name}` : ""}. Med länkar till riksdagens källor.`,
     alternates: { canonical: `/ledamoter/${slug}` },
   };
 }
@@ -26,6 +27,7 @@ export default async function Profile({ params }: PageProps<"/ledamoter/[slug]">
     <div className="grid gap-10 lg:grid-cols-[1fr_20rem]">
       <div className="min-w-0 space-y-12">
         <Votes slug={slug} votes={person.votes} />
+        <PaySection pay={person.pay} />
         <section aria-labelledby="uppdrag" className="space-y-3">
           <h2 id="uppdrag" className="heading">Uppdrag nu</h2>
           {current.length ? <AssignmentList items={current} /> : <Empty>Riksdagen har inga pågående uppdrag registrerade.</Empty>}
@@ -70,7 +72,7 @@ export default async function Profile({ params }: PageProps<"/ledamoter/[slug]">
         <section aria-labelledby="saknas" className="space-y-2">
           <h2 id="saknas" className="heading">Inte insamlat ännu</h2>
           <p className="text-sm text-muted">
-            Ekonomiska intressen, bolagsuppdrag, arvoden, ersättningar och granskningar. Att de saknas här säger inget om personen.
+            Ekonomiska intressen, bolagsuppdrag, utbetalda ersättningar och granskningar. Att de saknas här säger inget om personen.
           </p>
         </section>
       </aside>

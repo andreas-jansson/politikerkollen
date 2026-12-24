@@ -52,6 +52,29 @@ export interface Election {
   resigned_date: string | null;
   source: Source;
 }
+export interface Pay {
+  /** leave: ledig utan angivet skäl, så rätten till arvode är okänd. none: ingen roll med månadsarvode. */
+  status: "paid" | "leave" | "none";
+  date: string;
+  items: { label: string; percent: number | null; amount: number; source: Source }[];
+  total: number | null;
+  upcoming: { valid_from: string; total: number } | null;
+  not_included: string[];
+}
+export type PayKind = "member" | "minister" | "prime_minister";
+export interface PayRules {
+  date: string;
+  rates: { kind: PayKind; current: number | null; rates: { valid_from: string; amount: number }[]; source: Source }[];
+  supplements: {
+    organ_code: string;
+    organ_name: string;
+    role: string;
+    percent: number;
+    amount: number | null;
+    provision: string;
+    source: Source;
+  }[];
+}
 export interface PersonDetail extends PersonSummary {
   biography: { section: string; text: string }[];
   assignments: Assignment[];
@@ -64,6 +87,7 @@ export interface PersonDetail extends PersonSummary {
   };
   documents: Record<DocumentType, number>;
   elections: Election[];
+  pay: Pay | null;
   source: Source;
 }
 export interface BallotSummary extends Tally {
@@ -162,6 +186,7 @@ const id = encodeURIComponent;
 
 export const getMeta = () => get<Meta>("/meta");
 export const getSources = () => get<Sources>("/sources");
+export const getPayRules = () => get<PayRules>("/pay");
 export const getPersons = (query: Query) => get<Page<PersonSummary>>("/persons", query);
 export const getPerson = (slug: string) => get<PersonDetail>(`/persons/${id(slug)}`);
 export const getPersonVotes = (slug: string, query: Query) =>

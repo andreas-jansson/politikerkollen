@@ -14,7 +14,7 @@ const PUBLISHERS = [
     key: "riksdagen",
     name: "Sveriges riksdag",
     url: "https://data.riksdagen.se/",
-    text: "Ledamöter, uppdrag, voteringar, motioner, interpellationer och skriftliga frågor.",
+    text: "Ledamöter, uppdrag, voteringar, motioner, interpellationer, skriftliga frågor, beslutade arvoden och lagarna om arvodestillägg.",
   },
   {
     key: "valmyndigheten",

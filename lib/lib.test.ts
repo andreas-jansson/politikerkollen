@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assignmentName } from "./assignment";
-import { formatDate, formatPeriod, formatShare, UNKNOWN } from "./format";
+import { formatDate, formatKronor, formatPercent, formatPeriod, formatShare, UNKNOWN } from "./format";
 import { many, pageNumber, pageWindow, withQuery } from "./url";
 
 describe("saknade uppgifter visas som okända", () => {
@@ -8,6 +8,11 @@ describe("saknade uppgifter visas som okända", () => {
     expect(formatDate(null)).toBe(UNKNOWN);
     expect(formatShare(0, 0)).toBe(UNKNOWN);
     expect(formatShare(0, 10)).toMatch(/^0\s%$/);
+  });
+  it("belopp", () => {
+    expect(formatKronor(null)).toBe(UNKNOWN);
+    expect(formatKronor(81400)).toMatch(/^81\s400\skr$/);
+    expect(formatPercent(27.5)).toMatch(/^27,5\s%$/);
   });
   it("perioder", () => {
     expect(formatPeriod(null, null, false)).toBe("okänt datum – okänt datum");
@@ -22,6 +27,7 @@ describe("ersättare", () => {
     expect(assignmentName({ ...seat, status: "Ledig", organ_name: names })).toBe("ersätts av Test Person");
     expect(assignmentName({ ...seat, status: "Ersättare", organ_name: "Test Person" })).toBe("ersätter Test Person");
     expect(assignmentName({ ...seat, status: "Tjänstgörande", organ_name: null })).toBe("Riksdagens kammare");
+    expect(assignmentName({ category: "talmansuppdrag", organ_code: "kam", status: null, organ_name: null })).toBe("Riksdagens kammare");
   });
 });
 

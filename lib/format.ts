@@ -9,6 +9,10 @@ export const formatDate = (iso: string | null) => (iso ? dates.format(new Date(`
 export const formatTime = (iso: string | null) => (iso ? times.format(new Date(iso)) : UNKNOWN);
 export const formatNumber = (value: number | null) => (value === null ? UNKNOWN : numbers.format(value));
 
+export const formatKronor = (value: number | null) => (value === null ? UNKNOWN : `${numbers.format(value)}\u00a0kr`);
+/** Procentsatser som redan är uttryckta i procent, t.ex. 27.5. */
+export const formatPercent = (value: number) => percents.format(value / 100);
+
 /** Andelen är okänd, inte noll, när det inte finns något att dela med. */
 export const formatShare = (part: number, whole: number) => (whole > 0 ? percents.format(part / whole) : UNKNOWN);
 

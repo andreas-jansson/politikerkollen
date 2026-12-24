@@ -70,7 +70,7 @@ export default async function Home() {
         <h2 id="omfattning" className="heading">Vad som finns här</h2>
         <p className="max-w-2xl text-muted">
           {formatNumber(meta.votes)} enskilda röster och {formatNumber(meta.documents)} motioner, interpellationer och frågor från riksmötena{" "}
-          {[...meta.sessions].reverse().join(" och ")}. Kommun- och regionpolitiker, ekonomiska intressen och ersättningar ingår inte ännu.
+          {[...meta.sessions].reverse().join(" och ")}. Kommun- och regionpolitiker, ekonomiska intressen och utbetalda ersättningar ingår inte ännu.
         </p>
         <p className="flex flex-wrap gap-x-6 gap-y-2">
           <Link href="/metod" className="link">Så räknar vi</Link>

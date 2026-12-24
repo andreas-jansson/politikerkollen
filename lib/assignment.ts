@@ -7,7 +7,7 @@ type Named = Pick<Assignment, "category" | "status" | "organ_name" | "organ_code
  * det den som går in som ersättare, annars den som ersätts. Namnen kan följas av datumintervall.
  */
 export function assignmentName({ category, status, organ_name, organ_code }: Named): string {
-  if (category !== "kammaruppdrag") return organ_name ?? organ_code;
+  if (category !== "kammaruppdrag") return organ_name ?? (organ_code === "kam" ? "Riksdagens kammare" : organ_code);
   const names = (organ_name ?? "")
     .replace(/\s*\d{4}-\d{2}-\d{2}(\s*[-–]\s*(\d{4}-\d{2}-\d{2})?)?/g, "")
     .split(",")

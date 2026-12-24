@@ -24,6 +24,15 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
     body: "Partiets majoritet är det alternativ (ja, nej eller avstår) som flest närvarande i partiet valde. Om två alternativ fick lika många röster görs ingen jämförelse. Frånvarande och partilösa jämförs inte. Vi använder partiet personen tillhörde vid voteringen. Måttet beskriver bara hur rösterna föll. Det säger inget om varför.",
   },
   {
+    id: "arvode",
+    title: "Arvode",
+    body: (
+      <>
+        Beloppet är vad personens roller i dag ger rätt till per månad före skatt. Det är vår beräkning, inte en uppgift om vad som har betalats ut. Vi utgår från det beslutade ledamotsarvodet och lägger till de tillägg som lagen anger i procent. Statsråd får statsrådsarvode i stället för ledamotsarvode, och talmannen får lika mycket som statsministern. Rätten till arvode vid längre ledighet beror på skälet. Riksdagen anger inte skälet, så för lediga räknar vi inte ut något belopp. Sammanträdesarvoden, årsarvoden i nämnder, traktamenten, reseersättning, avdrag för frånvaro och inkomster från annat håll ingår inte. <Link href="/arvoden" className="link">Alla belopp och tillägg</Link>
+      </>
+    ),
+  },
+  {
     id: "identitet",
     title: "Koppling mellan källor",
     body: "Inom riksdagens data används riksdagens eget person-ID, så personer med samma namn blandas inte ihop. Valmyndigheten har inget gemensamt ID. Där kräver vi att namn, parti, valkrets, kön och födelseår stämmer och att exakt en person passar. Födelseåret räknas fram ur åldern på valdagen. Osäkra träffar visas inte.",
