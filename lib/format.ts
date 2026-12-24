@@ -1,0 +1,19 @@
+const dates = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const times = new Intl.DateTimeFormat("sv-SE", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Stockholm" });
+const numbers = new Intl.NumberFormat("sv-SE");
+const percents = new Intl.NumberFormat("sv-SE", { style: "percent", maximumFractionDigits: 1 });
+
+export const UNKNOWN = "Uppgift saknas";
+
+export const formatDate = (iso: string | null) => (iso ? dates.format(new Date(`${iso.slice(0, 10)}T00:00:00Z`)) : UNKNOWN);
+export const formatTime = (iso: string | null) => (iso ? times.format(new Date(iso)) : UNKNOWN);
+export const formatNumber = (value: number | null) => (value === null ? UNKNOWN : numbers.format(value));
+
+/** Andelen är okänd, inte noll, när det inte finns något att dela med. */
+export const formatShare = (part: number, whole: number) => (whole > 0 ? percents.format(part / whole) : UNKNOWN);
+
+export function formatPeriod(start: string | null, end: string | null, current: boolean): string {
+  const from = start ? formatDate(start) : "okänt datum";
+  if (current) return `sedan ${from}`;
+  return `${from} – ${end ? formatDate(end) : "okänt datum"}`;
+}

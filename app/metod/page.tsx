@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Metod",
+  description: "Hur Politikerkollen samlar in, kopplar ihop och räknar på uppgifter om riksdagens ledamöter.",
+  alternates: { canonical: "/metod" },
+};
+
+const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
+  {
+    id: "omfattning",
+    title: "Omfattning",
+    body: "Alla ledamöter i riksdagen behandlas lika, oavsett parti. Vi sätter inga betyg. Registret omfattar alla som har haft plats i kammaren eller regeringen sedan mandatperioden som började 2022, även ersättare. Ledamöter som är lediga, till exempel för att vara statsråd eller talman, visas för sig.",
+  },
+  {
+    id: "narvaro",
+    title: "Deltagande i voteringar",
+    body: "Andelen är antalet voteringar där personen röstade ja, nej eller avstod, delat med alla voteringar där riksdagen har registrerat personen. Den som är ledig och har en ersättare finns inte i underlaget under ledigheten. Riksdagen anger inte skäl till frånvaro. Partierna kommer ofta överens om att kvitta ut ledamöter, så frånvaro är inte ett mått på arbetsinsats.",
+  },
+  {
+    id: "partilinje",
+    title: "Jämförelse med partiets majoritet",
+    body: "Partiets majoritet är det alternativ (ja, nej eller avstår) som flest närvarande i partiet valde. Om två alternativ fick lika många röster görs ingen jämförelse. Frånvarande och partilösa jämförs inte. Vi använder partiet personen tillhörde vid voteringen. Måttet beskriver bara hur rösterna föll. Det säger inget om varför.",
+  },
+  {
+    id: "identitet",
+    title: "Koppling mellan källor",
+    body: "Inom riksdagens data används riksdagens eget person-ID, så personer med samma namn blandas inte ihop. Valmyndigheten har inget gemensamt ID. Där kräver vi att namn, parti, valkrets, kön och födelseår stämmer och att exakt en person passar. Födelseåret räknas fram ur åldern på valdagen. Osäkra träffar visas inte.",
+  },
+  {
+    id: "saknas",
+    title: "Saknade uppgifter",
+    body: "När en källa saknar en uppgift skriver vi att den saknas. Den räknas aldrig som noll.",
+  },
+  {
+    id: "integritet",
+    title: "Uppgifter vi avstår från",
+    body: "Riksdagens biografier innehåller ibland föräldrars namn och bostadsort, och Valmyndighetens filer folkbokföringskommun. De sparas inte i databasen och visas inte.",
+  },
+];
+
+export default function Method() {
+  return (
+    <div className="max-w-2xl space-y-10">
+      <h1 className="title">Metod</h1>
+      {SECTIONS.map((s) => (
+        <section key={s.id} id={s.id} className="scroll-mt-6 space-y-2">
+          <h2 className="heading">{s.title}</h2>
+          <p className="text-lg leading-relaxed">{s.body}</p>
+        </section>
+      ))}
+      <Link href="/datakallor" className="link">Se källorna och när de senast hämtades</Link>
+    </div>
+  );
+}
