@@ -1,82 +1,68 @@
-import Form from "next/form";
 import Link from "next/link";
-import { BallotRow, VoteLegend } from "@/components/ui";
-import { getAllCurrentMembers, getBallots, getMeta } from "@/lib/api";
-import { formatNumber } from "@/lib/format";
-import { partyColor } from "@/lib/labels";
+import { AbsenceList } from "@/components/absence-list";
+import { Chamber, PersonSearch } from "@/components/chamber";
+import { getAbsence, getFindings } from "@/lib/api";
+import { bySeat, highestPerParty, ranked } from "@/lib/chamber";
+import { formatDate, formatMonth, formatNumber, formatRounded } from "@/lib/format";
 
 export default async function Home() {
-  const [meta, members, ballots] = await Promise.all([getMeta(), getAllCurrentMembers(), getBallots({ page_size: 6 })]);
+  const [absence, findings] = await Promise.all([getAbsence(), getFindings()]);
+  const members = bySeat(absence.members);
+  const waiting = members.length - absence.compared;
   return (
-    <div className="space-y-14">
-      <section className="space-y-5">
-        <h1 className="max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">Vad gör din riksdagsledamot?</h1>
-        <p className="max-w-2xl text-lg text-muted">
-          Uppdrag, röster och motioner för varje ledamot, hämtade direkt från riksdagen och Valmyndigheten.
-        </p>
-        <Form action="/ledamoter" role="search" className="flex max-w-2xl gap-2">
-          <input type="hidden" name="status" value="alla" />
-          <input type="search" name="q" aria-label="Sök ledamot på namn" placeholder="Sök på namn" maxLength={100} className="field h-12" />
-          <button className="button h-12 px-6">Sök</button>
-        </Form>
+    <>
+      <div className="band on-deep bg-deep text-on-deep">
+        <h1 className="mx-auto max-w-[24ch] text-center text-[clamp(2rem,4.4vw,3.5rem)] font-bold leading-[1.08] tracking-tight">
+          {absence.high === 1 ? "1 ledamot" : `${formatNumber(absence.high)} ledamöter`} missade mer än {absence.high_share === 0.2 ? "var femte votering" : `${formatRounded(absence.high_share)} av voteringarna`}
+        </h1>
+        <PersonSearch members={members} />
+        <Chamber members={members} limit={absence.high_share} average={absence.average} />
+      </div>
+
+      <section aria-labelledby="listan" className="band">
+        <AbsenceList
+          views={[
+            { label: "Hela riksdagen", title: "Högst frånvaro", members: ranked(members).slice(0, 10) },
+            { label: "Per parti", title: "Högst i varje parti", members: highestPerParty(members) },
+          ]}
+        >
+          <p>
+            Andel missade voteringar sedan {formatMonth(absence.first_date)}, bland de {formatNumber(absence.compared)} som har haft minst {absence.min_votes}. Frånvaro kan ha goda skäl. Partiledare och språkrör är utmärkta.
+          </p>
+        </AbsenceList>
       </section>
 
-      <section aria-labelledby="kammaren" className="space-y-5">
-        <div>
-          <h2 id="kammaren" className="heading">Kammaren just nu</h2>
-          <p className="text-muted">Varje prick är en av {formatNumber(meta.current_members)} tjänstgörande ledamöter. Välj en prick för att öppna profilen.</p>
+      <section aria-labelledby="fel" className="band flex flex-wrap items-center gap-x-14 gap-y-5 bg-flag-soft text-deep">
+        <div className="min-w-0 flex-[3_1_26rem] space-y-2">
+          <h2 id="fel" className="text-3xl font-bold leading-tight tracking-tight">Konstaterade fel har en egen sida</h2>
+          <p className="max-w-prose">
+            Där står bara det som finns i ett offentligt dokument från riksdagen, även om ministrar.{" "}
+            {findings.items.length > 0 && `Just nu är det ${formatNumber(findings.items.length)}, för få för en topplista.`}
+          </p>
         </div>
-        <ul className="panel divide-y divide-line">
-          {meta.parties.map((party) => (
-            <li key={party.code} className="grid gap-x-6 gap-y-2 p-4 sm:grid-cols-[13rem_1fr]">
-              <Link href={`/ledamoter?parti=${encodeURIComponent(party.code)}`} className="flex items-baseline justify-between gap-3 self-center font-semibold hover:underline">
-                {party.name}
-                <span className="text-2xl font-bold">{party.members}</span>
-              </Link>
-              {/* Prickarna är en genväg för mus och pek; partilänken ger samma personer med tangentbord. */}
-              <div aria-hidden className="flex flex-wrap self-center">
-                {members
-                  .filter((m) => m.party?.code === party.code)
-                  .map((m) => (
-                    <Link
-                      key={m.slug}
-                      href={`/ledamoter/${m.slug}`}
-                      prefetch={false}
-                      tabIndex={-1}
-                      title={`${m.first_name} ${m.last_name}, ${m.constituency ?? "valkrets saknas"}`}
-                      className="group grid size-6 place-items-center sm:size-5"
-                    >
-                      <span className="size-3.5 rounded-full transition-transform group-hover:scale-140 motion-reduce:transition-none" style={{ background: partyColor(party.code) }} />
-                    </Link>
-                  ))}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <Link href="/konstaterade-fel" className="action">Se konstaterade fel</Link>
       </section>
 
-      <section aria-labelledby="voteringar" className="space-y-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="voteringar" className="heading">Senaste voteringarna</h2>
-          <Link href="/voteringar" className="link">Alla {formatNumber(meta.ballots)} voteringar</Link>
-        </div>
-        <VoteLegend />
-        <ul className="panel divide-y divide-line">
-          {ballots.items.map((b) => <BallotRow key={b.id} ballot={b} />)}
-        </ul>
+      <section aria-label="Om siffrorna" className="band grid gap-x-14 gap-y-7 md:grid-cols-3">
+        <Note title="Frånvaro är inte ett fel">
+          Den kan bero på sjukdom, ledighet eller kvittning, då partier kommer överens om att lika många stannar borta. Vi ser inte orsaken.
+        </Note>
+        <Note title="Nya jämförs inte ännu">
+          Den som har haft färre än {absence.min_votes} voteringar jämförs inte. Just nu gäller det {formatNumber(waiting)} ledamöter.
+        </Note>
+        <Note title="Var kommer siffrorna ifrån?">
+          Från riksdagens öppna data, till och med {formatDate(absence.last_date)}. <Link href="/metod#franvaro" className="link">Så räknar vi</Link>
+        </Note>
       </section>
+    </>
+  );
+}
 
-      <section aria-labelledby="omfattning" className="space-y-3">
-        <h2 id="omfattning" className="heading">Vad som finns här</h2>
-        <p className="max-w-2xl text-muted">
-          {formatNumber(meta.votes)} enskilda röster och {formatNumber(meta.documents)} motioner, interpellationer och frågor från riksmötena{" "}
-          {[...meta.sessions].reverse().join(" och ")}. Kommun- och regionpolitiker, ekonomiska intressen och utbetalda ersättningar ingår inte ännu.
-        </p>
-        <p className="flex flex-wrap gap-x-6 gap-y-2">
-          <Link href="/metod" className="link">Så räknar vi</Link>
-          <Link href="/datakallor" className="link">Källor och uppdateringar</Link>
-        </p>
-      </section>
+function Note({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-2">
+      <h2 className="text-xl font-bold">{title}</h2>
+      <p>{children}</p>
     </div>
   );
 }

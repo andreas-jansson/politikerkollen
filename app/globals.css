@@ -2,12 +2,13 @@
 
 :root {
   color-scheme: light dark;
-  --paper: #f5f7f7;
+  --paper: #ffffff;
   --surface: #ffffff;
-  --ink: #14201f;
-  --muted: #566361;
-  --line: #d8dfde;
-  --accent: #0b5a5c;
+  --ink: #0e2d29;
+  --muted: #46605c;
+  --line: #cddad7;
+  --track: #e7efed;
+  --accent: #0e2d29;
   --accent-ink: #ffffff;
   --vote-yes: #257de0;
   --vote-no: #f47230;
@@ -17,13 +18,14 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #101716;
-    --surface: #182120;
-    --ink: #e8eeed;
-    --muted: #9dabaa;
-    --line: #2e3a39;
-    --accent: #72c5c3;
-    --accent-ink: #0b1a1a;
+    --paper: #0b1f1c;
+    --surface: #11302b;
+    --ink: #f1f6f4;
+    --muted: #a9c1bc;
+    --line: #2f524c;
+    --track: #1d443e;
+    --accent: #bfe0d9;
+    --accent-ink: #0e2d29;
     --vote-yes: #338ced;
     --vote-no: #e76624;
     --vote-abstain: #00a888;
@@ -31,7 +33,20 @@
   }
 }
 
+/* Samma i ljust och mörkt läge: banden bär sin egen färg. */
+@theme {
+  --color-deep: #0e2d29;
+  --color-on-deep: #f1f6f4;
+  --color-deep-muted: #d5e4e1;
+  --color-seat: #47706a;
+  --color-seat-line: #6f958f;
+  --color-flag: #ff8a66;
+  --color-flag-track: #ffb8a1;
+  --color-flag-soft: #ffd5c7;
+}
+
 @theme inline {
+  --color-track: var(--track);
   --color-paper: var(--paper);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
@@ -56,12 +71,29 @@ h1, h2, h3 { text-wrap: balance; }
   outline-offset: 2px;
 }
 
+/* Sidans innehåll ligger i en kolumn. Ett .band går från kant till kant med innehållet i samma kolumn. */
+main {
+  display: grid;
+  grid-template-columns: minmax(1rem, 1fr) minmax(0, 69rem) minmax(1rem, 1fr);
+  align-content: start;
+}
+main > * { grid-column: 2; margin-block: 2.5rem; }
+main > .band {
+  grid-column: 1 / -1;
+  margin-block: 0;
+  padding: 3rem max(1rem, calc((100% - 69rem) / 2));
+}
+.on-deep :focus-visible, .on-deep:focus-visible { outline-color: var(--color-flag); }
+
 @layer components {
-  .shell { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .display { @apply text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl; }
+  .pill { @apply inline-flex min-h-11 cursor-pointer items-center rounded-full border-2 border-current px-4.5; }
+  .action { @apply inline-flex min-h-11 items-center justify-center rounded-md bg-deep px-5 font-semibold text-on-deep; }
+  .shell { @apply mx-auto w-full max-w-[71rem] px-4; }
   .link { @apply text-accent underline decoration-1 underline-offset-3 hover:decoration-2; }
   .field { @apply h-11 w-full rounded-md border border-line bg-surface px-3 text-base text-ink sm:text-sm; }
   .button { @apply inline-flex h-11 items-center justify-center rounded-md bg-accent px-4 text-sm font-semibold text-accent-ink; }
   .panel { @apply rounded-lg border border-line bg-surface; }
-  .title { @apply text-3xl font-bold tracking-tight sm:text-4xl; }
-  .heading { @apply text-xl font-bold tracking-tight; }
+  .title { @apply text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl; }
+  .heading { @apply text-2xl font-bold tracking-tight; }
 }

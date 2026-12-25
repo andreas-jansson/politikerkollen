@@ -19,6 +19,20 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
     body: "Andelen är antalet voteringar där personen röstade ja, nej eller avstod, delat med alla voteringar där riksdagen har registrerat personen. Den som är ledig och har en ersättare finns inte i underlaget under ledigheten. Riksdagen anger inte skäl till frånvaro. Partierna kommer ofta överens om att kvitta ut ledamöter, så frånvaro är inte ett mått på arbetsinsats.",
   },
   {
+    id: "franvaro",
+    title: "Topplistan över frånvaro",
+    body: "Vi jämför tjänstgörande ledamöter som har haft minst 100 voteringar i de riksmöten vi har hämtat. Med färre säger andelen för lite, så de nya ledamöterna kommer in i listan efter hand. Snittet är medelvärdet av de jämförda ledamöternas andelar. Orange betyder att mer än 20 procent av voteringarna missades. Gränsen är vår egen. Platserna i kammarbilden är ordnade efter valkrets och visar inte exakt var någon sitter.",
+  },
+  {
+    id: "fel",
+    title: "Konstaterade fel",
+    body: (
+      <>
+        Här tar vi bara med det som riksdagen själv har slagit fast i ett offentligt dokument, och vi citerar dokumentet ordagrant. Det gäller två saker: talmannens meddelanden om ledamöter som inte har lämnat uppgifter till det ekonomiska registret i tid, och konstitutionsutskottets anmärkningar om ministrars egna aktier och andra ekonomiska intressen. Utskottets kritik i andra frågor, till exempel hur ett ärende har handlagts, är inte med. Protokollen anger namn och parti men inget person-ID. Vi kopplar bara ett meddelande till en profil när exakt en person med det namnet och partiet hade plats i kammaren den dagen. Misstankar och brottmål tar vi inte med. <Link href="/konstaterade-fel" className="link">Alla konstaterade fel</Link>
+      </>
+    ),
+  },
+  {
     id: "partilinje",
     title: "Jämförelse med partiets majoritet",
     body: "Partiets majoritet är det alternativ (ja, nej eller avstår) som flest närvarande i partiet valde. Om två alternativ fick lika många röster görs ingen jämförelse. Frånvarande och partilösa jämförs inte. Vi använder partiet personen tillhörde vid voteringen. Måttet beskriver bara hur rösterna föll. Det säger inget om varför.",

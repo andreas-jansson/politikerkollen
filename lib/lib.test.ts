@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { assignmentName } from "./assignment";
-import { formatDate, formatKronor, formatPercent, formatPeriod, formatShare, UNKNOWN } from "./format";
+import { bySeat, chamberSeats, highestPerParty, levelOf, matchName, ranked } from "./chamber";
+import type { MemberAbsence } from "./api";
+import { formatDate, formatKronor, formatPercent, formatPeriod, formatRounded, formatShare, UNKNOWN } from "./format";
 import { many, pageNumber, pageWindow, withQuery } from "./url";
 
 describe("saknade uppgifter visas som okända", () => {
@@ -44,5 +46,35 @@ describe("adresser", () => {
     expect(pageWindow(1, 1)).toEqual([1]);
     expect(pageWindow(3, 5)).toEqual([1, 2, 3, 4, 5]);
     expect(pageWindow(10, 20)).toEqual([1, null, 9, 10, 11, null, 20]);
+  });
+});
+
+describe("kammaren", () => {
+  const member = (last_name: string, party_code: string | null, share: number | null, constituency: string | null = "Örebro län"): MemberAbsence => ({
+    slug: last_name, first_name: "Åsa", last_name, party_code, constituency, photo_url: null, party_role: null, total: 100, absent: 0, share,
+  });
+  const people = [member("Ett", "S", 0.2), member("Två", "S", 0.5, "Gotlands län"), member("Tre", "M", null, null), member("Fyra", "-", 0.9)];
+
+  it("ger varje ledamot en egen plats inom bilden", () => {
+    for (const count of [0, 1, 7, 348, 349]) {
+      const seats = chamberSeats(count);
+      expect(seats).toHaveLength(count);
+      expect(new Set(seats.map((s) => `${s.x},${s.y}`)).size).toBe(count);
+      expect(seats.every((s) => s.x >= 0 && s.x <= 1000 && s.y >= 0 && s.y <= 510)).toBe(true);
+    }
+  });
+  it("rangordnar aldrig den som inte kan jämföras", () => {
+    expect(ranked(people).map((m) => m.last_name)).toEqual(["Fyra", "Två", "Ett"]);
+    expect(highestPerParty(people).map((m) => m.last_name)).toEqual(["Två"]);
+    expect(levelOf(null, 0.2)).toBe("unknown");
+    expect(levelOf(0.2, 0.2)).toBe("normal");
+    expect(formatRounded(null)).toBe(UNKNOWN);
+  });
+  it("ordnar efter valkrets, okänd sist", () => {
+    expect(bySeat(people).map((m) => m.last_name)).toEqual(["Två", "Ett", "Fyra", "Tre"]);
+  });
+  it("söker på alla ord", () => {
+    expect(matchName(people, "två åSA")).toHaveLength(1);
+    expect(matchName(people, "  ")).toEqual([]);
   });
 });

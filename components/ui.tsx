@@ -15,8 +15,8 @@ export function PartyMark({ code, name }: { code: string | null | undefined; nam
   );
 }
 
-export function Portrait({ person, size }: { person: PersonSummary; size: number }) {
-  const box = "shrink-0 rounded-md bg-line object-cover object-top";
+export function Portrait({ person, size }: { person: Pick<PersonSummary, "first_name" | "last_name" | "photo_url">; size: number }) {
+  const box = "shrink-0 rounded-md bg-line text-ink object-cover object-top";
   if (!person.photo_url) {
     return (
       <span aria-hidden className={`${box} grid place-items-center font-bold text-muted`} style={{ width: size, height: size * 1.25 }}>

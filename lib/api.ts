@@ -75,6 +75,46 @@ export interface PayRules {
     source: Source;
   }[];
 }
+export interface Finding {
+  kind: "register" | "ku";
+  date: string;
+  role: string;
+  title: string;
+  /** Ordagrant ur dokumentet. */
+  quotes: string[];
+  /** null: dokumentet säger inte om det är rättat. */
+  corrected: boolean | null;
+  reference: string;
+  source: Source;
+}
+export interface Findings {
+  items: (Finding & { person: PersonSummary })[];
+  coverage: { minutes: number; minutes_first: string | null; minutes_last: string | null; ku_sessions: string[] };
+}
+export interface MemberAbsence {
+  slug: string;
+  first_name: string;
+  last_name: string;
+  party_code: string | null;
+  constituency: string | null;
+  photo_url: string | null;
+  /** Partiledare eller språkrör. */
+  party_role: string | null;
+  total: number;
+  absent: number;
+  /** null: för få voteringar för att jämföras. */
+  share: number | null;
+}
+export interface Absence {
+  min_votes: number;
+  high_share: number;
+  first_date: string | null;
+  last_date: string | null;
+  compared: number;
+  high: number;
+  average: number | null;
+  members: MemberAbsence[];
+}
 export interface PersonDetail extends PersonSummary {
   biography: { section: string; text: string }[];
   assignments: Assignment[];
@@ -87,6 +127,7 @@ export interface PersonDetail extends PersonSummary {
   };
   documents: Record<DocumentType, number>;
   elections: Election[];
+  findings: Finding[];
   pay: Pay | null;
   source: Source;
 }
@@ -187,6 +228,8 @@ const id = encodeURIComponent;
 export const getMeta = () => get<Meta>("/meta");
 export const getSources = () => get<Sources>("/sources");
 export const getPayRules = () => get<PayRules>("/pay");
+export const getAbsence = () => get<Absence>("/absence");
+export const getFindings = () => get<Findings>("/findings");
 export const getPersons = (query: Query) => get<Page<PersonSummary>>("/persons", query);
 export const getPerson = (slug: string) => get<PersonDetail>(`/persons/${id(slug)}`);
 export const getPersonVotes = (slug: string, query: Query) =>

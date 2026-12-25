@@ -30,6 +30,8 @@ npm run dev                  # http://localhost:3001
 
 - `lib/api.ts` – alla anrop till backend och deras typer. Svar cachas i fem minuter.
 - `lib/format.ts` – datum och tal. Saknade värden blir "Uppgift saknas", aldrig noll.
+- `lib/chamber.ts` – kammarens platser och urvalet till topplistorna.
+- `app/globals.css` – färger och layout. Ett `.band` går från kant till kant, övrigt ligger i en kolumn.
 - `components/ui.tsx` – delade visningskomponenter. `app/` – sidorna.
 
 Sidorna renderas på servern vid anrop. Filter är vanliga GET-formulär, så adresser kan delas och
